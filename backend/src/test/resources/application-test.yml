@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/maintenance_cmms_test
+    username: maintenance_cmms
+    password: maintenance_cmms_pw
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    clean-disabled: false
+    locations: classpath:db/migration
+
+cmms:
+  jwt:
+    secret: test-only-secret-key-change-me-please-32bytes-min
+    access-token-ttl-minutes: 15
+    refresh-token-ttl-days: 7
+
+logging:
+  level:
+    com.cmms: INFO

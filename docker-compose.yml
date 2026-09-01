@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: maintenance_cmms
+      POSTGRES_USER: maintenance_cmms
+      POSTGRES_PASSWORD: maintenance_cmms_pw
+    ports:
+      - "5432:5432"
+    volumes:
+      - maintenance_cmms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maintenance_cmms -d maintenance_cmms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/maintenance_cmms
+      DB_USER: maintenance_cmms
+      DB_PASSWORD: maintenance_cmms_pw
+      JWT_SECRET: change-me-in-production-please-32bytes-min
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  maintenance_cmms_pgdata:
